@@ -1,0 +1,78 @@
+{
+    "info": {
+        "_postman_id": "12345678-1234-1234-1234-123412341234",
+        "name": "Patent API",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Get Summary",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "http://localhost:8765/summary",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "8765",
+                    "path": [
+                        "summary"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Query by Assignee",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "http://localhost:8765/query?assignee=Google",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "8765",
+                    "path": [
+                        "query"
+                    ],
+                    "query": [
+                        {
+                            "key": "assignee",
+                            "value": "Google"
+                        }
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "Query by Year",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "http://localhost:8765/query?year=2020",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "8765",
+                    "path": [
+                        "query"
+                    ],
+                    "query": [
+                        {
+                            "key": "year",
+                            "value": "2020"
+                        }
+                    ]
+                }
+            },
+            "response": []
+        }
+    ]
+}
