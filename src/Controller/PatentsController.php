@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Cake\Http\Exception\BadRequestException;
+
 /**
  * Patents Controller
  *
@@ -113,6 +115,9 @@ class PatentsController extends AppController
         }
 
         if (!empty($params['year'])) {
+            if (!is_numeric($params['year'])) {
+                throw new BadRequestException("Invalid year parameter");
+            }
             $query->where([
                 'EXTRACT(YEAR FROM publication_date) =' => $params['year']
             ]);
@@ -127,15 +132,31 @@ class PatentsController extends AppController
     public function summary() {
         $connection = $this->fetchTable('Patents')->getConnection();
 
-        $result = $connection->execute("
+        $statsResult = $connection->execute("
             SELECT
             AVG(EXTRACT(YEAR FROM publication_date)) AS mean_year,
-            MIN(EXTRACT(YEAR FROM publication_date)) AS min_year,
-            MAX(EXTRACT(YEAR FROM publication_date)) AS max_year
+            PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY EXTRACT(YEAR FROM publication_date)) AS median_year,
+            STDDEV(EXTRACT(YEAR FROM publication_date)) AS std_year
             FROM patents
+        ")->fetch('assoc');
+
+        $topAssigneesResult = $connection->execute("
+            SELECT assignee, COUNT(*) as count 
+            FROM patents 
+            WHERE assignee IS NOT NULL AND assignee != ''
+            GROUP BY assignee 
+            ORDER BY count DESC 
+            LIMIT 10
         ")->fetchAll('assoc');
 
-        $this->set('summary', $result);
+        $summary = [
+            'mean_year' => $statsResult['mean_year'] ? round((float)$statsResult['mean_year'], 2) : null,
+            'median_year' => $statsResult['median_year'] ? round((float)$statsResult['median_year'], 2) : null,
+            'std_year' => $statsResult['std_year'] ? round((float)$statsResult['std_year'], 2) : null,
+            'top_assignees' => $topAssigneesResult
+        ];
+
+        $this->set('summary', $summary);
         $this->viewBuilder()->setOption('serialize', ['summary']);
     }
 }

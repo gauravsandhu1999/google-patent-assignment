@@ -48,19 +48,48 @@ A `Dockerfile` and `docker-compose.yml` are provided in the root directory. This
 ## API Endpoints
 
 1. **Summary** (`GET /summary`)
-   Returns the mean, min, and max publication years calculated from the patents data.
+   Returns the mean publication year, median publication year, standard deviation, and a frequency distribution of the top assignees.
 
-   **Example:** `http://localhost:8765/summary`
+   **Example Request:** `http://localhost:8765/summary`
+   
+   **Example Response:**
+   ```json
+   {
+	"summary": {
+		"mean_year": 2021.5,
+		"median_year": 2022.0,
+		"std_year": 2.1,
+		"top_assignees": [
+			{"assignee": "Google", "count": 12},
+			{"assignee": "IBM", "count": 8}
+		]
+	}
+   }
+   ```
 
 2. **Query** (`GET /query`)
-   Queries the patents data with optional filters for `assignee` and `year`. Returns up to 20 results.
+   Queries the patents data with optional filters for `assignee` and `year`. Returns up to 20 results. Note: `year` parameter must be numeric.
    
    **Parameters:**
    - `assignee` (string): Filter patents by the assignee company.
    - `year` (integer): Filter patents by the exact publication year.
    
-   **Example:** `http://localhost:8765/query?assignee=Google`
-   **Example:** `http://localhost:8765/query?year=2022`
+   **Example Request:** `http://localhost:8765/query?assignee=Google`
+   **Example Request:** `http://localhost:8765/query?year=2022`
+   
+   **Example Response:**
+   ```json
+   {
+	"data": [
+		{
+			"id": "US-1234567-B2",
+			"title": "Machine Learning Automation",
+			"assignee": "Google",
+			"publication_date": "2022-05-15T00:00:00+00:00"
+		}
+	]
+   }
+   ```
 
 ## Postman Collection
 A file named `postman_collection.json` is provided. Import this into Postman to quickly test all API routes locally.
