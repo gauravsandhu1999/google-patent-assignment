@@ -48,7 +48,7 @@ A `Dockerfile` and `docker-compose.yml` are provided in the root directory. This
 ## API Endpoints
 
 1. **Summary** (`GET /summary`)
-   Returns the mean publication year, median publication year, standard deviation, and a frequency distribution of the top assignees.
+   Returns the total patent count, mean publication year, median publication year, standard deviation, a frequency distribution of the top assignees, and patents distribution per year.
 
    **Example Request:** `http://localhost:8765/summary`
    
@@ -56,9 +56,14 @@ A `Dockerfile` and `docker-compose.yml` are provided in the root directory. This
    ```json
    {
 	"summary": {
+		"total_patents": 120,
 		"mean_year": 2021.5,
 		"median_year": 2022.0,
 		"std_year": 2.1,
+		"patents_per_year": [
+			{"year": 2021, "count": 10},
+			{"year": 2022, "count": 15}
+		],
 		"top_assignees": [
 			{"assignee": "Google", "count": 12},
 			{"assignee": "IBM", "count": 8}

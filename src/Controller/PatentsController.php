@@ -132,6 +132,8 @@ class PatentsController extends AppController
     public function summary() {
         $connection = $this->fetchTable('Patents')->getConnection();
 
+        $countResult = $connection->execute("SELECT COUNT(*) as total_patents FROM patents")->fetch('assoc');
+
         $statsResult = $connection->execute("
             SELECT
             AVG(EXTRACT(YEAR FROM publication_date)) AS mean_year,
@@ -149,10 +151,19 @@ class PatentsController extends AppController
             LIMIT 10
         ")->fetchAll('assoc');
 
+        $yearsResult = $connection->execute("
+            SELECT EXTRACT(YEAR FROM publication_date) AS year, COUNT(*) as count
+            FROM patents
+            GROUP BY year
+            ORDER BY year
+        ")->fetchAll('assoc');
+
         $summary = [
-            'mean_year' => $statsResult['mean_year'] ? round((float)$statsResult['mean_year'], 2) : null,
-            'median_year' => $statsResult['median_year'] ? round((float)$statsResult['median_year'], 2) : null,
-            'std_year' => $statsResult['std_year'] ? round((float)$statsResult['std_year'], 2) : null,
+            'total_patents' => (int)$countResult['total_patents'],
+            'mean_year' => $statsResult['mean_year'] ? round((float)$statsResult['mean_year'], 1) : null,
+            'median_year' => $statsResult['median_year'] ? round((float)$statsResult['median_year'], 1) : null,
+            'std_year' => $statsResult['std_year'] ? round((float)$statsResult['std_year'], 1) : null,
+            'patents_per_year' => $yearsResult,
             'top_assignees' => $topAssigneesResult
         ];
 
